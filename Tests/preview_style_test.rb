@@ -30,10 +30,16 @@ class PreviewStyleTest < Minitest::Test
   end
 
   def test_print_forces_the_light_colour_scheme
-    assert_includes css, "@media print { :root { color-scheme: light; } }"
+    assert_includes css, ":root { color-scheme: light; }"
     _before, print = css.split("@media print")
     refute_includes print, "#e6edf3"
     refute_includes print, DARK
+  end
+
+  def test_print_keeps_headings_with_following_content_and_list_items_together
+    _before, print = css.split("@media print")
+    assert_includes print, "h1, h2, h3 { break-after: avoid; page-break-after: avoid; }"
+    assert_includes print, "li { break-inside: avoid; page-break-inside: avoid; }"
   end
 
   def test_page_opts_into_both_colour_schemes

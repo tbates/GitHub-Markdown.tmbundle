@@ -34,7 +34,11 @@ module PreviewStyle
       #{DARK_PAGE}
       #{dark}
       }
-      @media print { :root { color-scheme: light; } }
+      @media print {
+        :root { color-scheme: light; }
+        h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+        li { break-inside: avoid; page-break-inside: avoid; }
+      }
     CSS
   end
 
