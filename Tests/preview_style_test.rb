@@ -38,7 +38,7 @@ class PreviewStyleTest < Minitest::Test
 
   def test_print_keeps_headings_with_following_content_and_list_items_together
     _before, print = css.split("@media print")
-    assert_includes print, "h1, h2, h3 { break-after: avoid; page-break-after: avoid; }"
+    assert_includes print, "h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }"
     assert_includes print, "li { break-inside: avoid; page-break-inside: avoid; }"
   end
 

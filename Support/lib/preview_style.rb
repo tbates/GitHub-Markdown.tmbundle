@@ -36,7 +36,7 @@ module PreviewStyle
       }
       @media print {
         :root { color-scheme: light; }
-        h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+        h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }
         li { break-inside: avoid; page-break-inside: avoid; }
       }
     CSS
