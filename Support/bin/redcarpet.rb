@@ -25,9 +25,9 @@ require "rouge"
 require File.expand_path("../lib/relative_safe_links", __dir__)
 require File.expand_path("../lib/diagrams", __dir__)
 require File.expand_path("../lib/preview_style", __dir__)
+require File.expand_path("../lib/preview_document", __dir__)
 
-class RougeSmartyHTML < Redcarpet::Render::HTML
-  include Redcarpet::Render::SmartyPants
+class RougeHTML < Redcarpet::Render::HTML
   include RelativeSafeLinks
 
   # Diagram languages seen while rendering, so the page loads only the
@@ -48,11 +48,18 @@ class RougeSmartyHTML < Redcarpet::Render::HTML
   end
 end
 
+# Default renderer: SmartyPants via the mixin, as stock. Academic mode
+# uses plain RougeHTML instead, so SmartyPants can run by hand over the
+# post-processed HTML with literal (c)/(r)/(tm) protected.
+class RougeSmartyHTML < RougeHTML
+  include Redcarpet::Render::SmartyPants
+end
+
 def checkbox_html(checked)
   "<li><input type='checkbox' #{"checked" if checked} style='margin-right:0.5em;'/>"
 end
 
-def markdown(text)
+def markdown(text, academic: false)
   # Raw HTML passes through: the preview shows the author's own document, and
   # <video>, <audio>, <iframe> and friends are how media that has no Markdown
   # syntax gets embedded. GitHub strips most of it; Markdown.pl, which the base
@@ -63,7 +70,7 @@ def markdown(text)
     :with_toc_data   => true,
     :hard_wrap       => true,
   }
-  renderer = RougeSmartyHTML.new(options)
+  renderer = academic ? RougeHTML.new(options) : RougeSmartyHTML.new(options)
   extensions = {
     :no_intra_emphasis   => true,
     :tables              => true,
@@ -73,6 +80,14 @@ def markdown(text)
     :space_after_headers => true,
   }
   html = Redcarpet::Markdown.new(renderer, extensions).render(text)
+  if academic
+    html = PreviewDocument.postprocess(html)
+    # SmartyPants runs by hand here, not via the render mixin, so literal
+    # (c), (r) and (tm) can be protected from its symbol replacement first.
+    # Smart quotes and dashes still apply.
+    html = Redcarpet::Render::SmartyPants.render(PreviewDocument.protect_symbols(html))
+    html = PreviewDocument.restore_symbols(html)
+  end
   html.gsub!("<li>[ ]", checkbox_html(false))
   html.gsub!("<li>[x]", checkbox_html(true))
   html << Diagrams.scripts(renderer.diagram_languages)
@@ -80,7 +95,10 @@ end
 
 # Code blocks follow the appearance: Rouge's GitHub theme in light, Gruvbox
 # (dark by default) under a dark appearance.
+text = ARGF.read
+academic, text = PreviewDocument.academic_front_matter(text)
 puts PreviewStyle.tag(light: Rouge::Themes::Github.render(scope: ".highlight"),
                       dark:  Rouge::Themes::Gruvbox.render(scope: ".highlight"),
-                      extra: MediaEmbeds::STYLE)
-puts markdown(ARGF.read)
+                      extra: MediaEmbeds::STYLE,
+                      academic: academic)
+puts markdown(text, academic: academic)

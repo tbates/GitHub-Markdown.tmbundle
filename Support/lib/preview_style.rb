@@ -21,15 +21,28 @@ module PreviewStyle
     hr { border-color: #30363d !important; background: #30363d !important; }
   CSS
 
+  # Academic-mode rules (see PreviewDocument): figures, figure notes and
+  # References lists. Only emitted when the document opts in via front
+  # matter; when emitted they apply on screen and on paper alike.
+  DOCUMENT_CSS = <<~CSS.freeze
+    figure.md-figure { text-align: center; margin: 1em auto; break-inside: avoid; page-break-inside: avoid; }
+    figure.md-figure img { max-width: 100%; height: auto; }
+    figure.md-figure figcaption { font-size: 0.9em; margin-top: 0.5em; text-align: left; break-before: avoid; page-break-before: avoid; }
+    p.md-figure-note { margin-top: 0.25em; }
+    ul.md-references { list-style: none; padding-left: 0; }
+    ul.md-references li { padding-left: 2em; text-indent: -2em; margin-bottom: 0.45em; break-inside: avoid; page-break-inside: avoid; }
+  CSS
+
   module_function
 
   # +light+ and +dark+ are rendered highlighter stylesheets (Rouge themes);
   # +extra+ is appended inside the light block.
-  def css(light:, dark:, extra: "")
+  def css(light:, dark:, extra: "", academic: false)
     <<~CSS
       :root { color-scheme: light dark; }
       #{light}
       #{extra}
+      #{DOCUMENT_CSS if academic}
       @media (prefers-color-scheme: dark) {
       #{DARK_PAGE}
       #{dark}
@@ -37,7 +50,7 @@ module PreviewStyle
     CSS
   end
 
-  def tag(light:, dark:, extra: "")
-    "<style>\n#{css(light: light, dark: dark, extra: extra)}</style>"
+  def tag(light:, dark:, extra: "", academic: false)
+    "<style>\n#{css(light: light, dark: dark, extra: extra, academic: academic)}</style>"
   end
 end
