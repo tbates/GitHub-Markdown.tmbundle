@@ -10,7 +10,7 @@ Provides [GitHub Flavoured Markdown](https://help.github.com/articles/github-fla
 - The preview follows the app appearance: under a dark appearance the page, code blocks (Gruvbox) and mermaid diagrams switch to dark colours
 - Task lists: type `task` and hit tab to insert a `- [ ]` item aligned with the surrounding list, `done` and tab to check the box off as `- [x]`
 
-You may change fonts by installing the [GitHub Flavoured Markdown Font Settings bundle](https://github.com/textmatelives/GitHub-Markdown-Font-Settings.tmbundle). Note: Textmate is a monospaced app.
+You may change fonts by installing the [GitHub Flavoured Markdown Font Settings bundle](https://github.com/textmatelives/GitHub-Markdown-Font-Settings.tmbundle). (note: TextMate’s editor renders in a fixed-width grid, so proportional fonts will not lay out as expected)
 
 ## Installation
 
@@ -30,8 +30,8 @@ The above features are tested and working in TextMate lives.
 [Issues and Patches welcome](https://github.com/textmatelives/GitHub-Markdown.tmbundle/issues).
 
 ## Maintainers
-Originally created and maintained by [@MikeMcQuaid](https://github.com/MikeMcQuaid)
+Currently maintained by [TextMate Lives](https://github.com/textmatelives); previously maintained by [@noniq](https://github.com/noniq), and originally created and maintained by [@MikeMcQuaid](https://github.com/MikeMcQuaid)
 
 ## License
 GitHub-Markdown.tmbundle is licensed under the [MIT License](http://en.wikipedia.org/wiki/MIT_License). The full license text is
-available in [LICENSE.txt](https://github.com/textmatelives/GitHub-Markdown.tmbundle/blob/master/LICENSE.txt).
+available in [LICENSE.txt](https://github.com/textmatelives/GitHub-Markdown.tmbundle/blob/main/LICENSE.txt).
