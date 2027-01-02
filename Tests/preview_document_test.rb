@@ -86,19 +86,40 @@ class PreviewDocumentTest < Minitest::Test
 
   def test_documents_without_academic_front_matter_are_untouched
     reversed = "# Title\n"
-    academic, text = PreviewDocument.academic_front_matter(reversed)
-    assert_equal false, academic
+    setting, text = PreviewDocument.academic_front_matter(reversed)
+    assert_nil setting
     assert_equal reversed, text
 
     other = "---\ntitle: Notes\n---\n# Title\n"
-    academic, text = PreviewDocument.academic_front_matter(other)
-    assert_equal false, academic
+    setting, text = PreviewDocument.academic_front_matter(other)
+    assert_nil setting
     assert_equal other, text
+  end
 
-    off = "---\nacademic: false\n---\n# Title\n"
-    academic, text = PreviewDocument.academic_front_matter(off)
-    assert_equal false, academic
-    assert_equal off, text
+  def test_academic_false_front_matter_is_explicit_and_stripped
+    setting, text = PreviewDocument.academic_front_matter("---\nacademic: false\n---\n# Title\n")
+    assert_equal false, setting
+    assert_equal "# Title\n", text
+  end
+
+  def test_resolve_academic_env_default_and_front_matter_precedence
+    plain = "# Title\n"
+    begin
+      ENV.delete('TM_MARKDOWN_ACADEMIC')
+      assert_equal [false, plain], PreviewDocument.resolve_academic(plain)
+      assert_equal [true, "# Title\n"], PreviewDocument.resolve_academic("---\nacademic: true\n---\n# Title\n")
+
+      ENV['TM_MARKDOWN_ACADEMIC'] = '1'
+      assert_equal [true, plain], PreviewDocument.resolve_academic(plain)
+      # Explicit front matter wins over the environment, both ways.
+      assert_equal [false, "# Title\n"], PreviewDocument.resolve_academic("---\nacademic: false\n---\n# Title\n")
+      assert_equal [true, "# Title\n"], PreviewDocument.resolve_academic("---\nacademic: true\n---\n# Title\n")
+
+      ENV['TM_MARKDOWN_ACADEMIC'] = '0'
+      assert_equal [false, plain], PreviewDocument.resolve_academic(plain)
+    ensure
+      ENV.delete('TM_MARKDOWN_ACADEMIC')
+    end
   end
 
 end

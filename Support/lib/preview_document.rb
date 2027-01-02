@@ -1,10 +1,12 @@
 # Opt-in academic post-processing for the HTML the preview emits.
 #
 # Nothing here runs by default: a document opts in with front matter
-# (`academic: true` in a leading --- block, stripped before rendering).
-# Without it the preview is exactly stock behavior — alt text stays a
-# fallback, References lists keep their bullets, and SmartyPants runs
-# through the render mixin as before.
+# (`academic: true` in a leading --- block, stripped before rendering),
+# or the TM_MARKDOWN_ACADEMIC environment variable can set the local
+# default (explicit front matter wins over the environment either way).
+# Without either, the preview is exactly stock behavior — alt text
+# stays a fallback, References lists keep their bullets, and
+# SmartyPants runs through the render mixin as before.
 #
 # Two promotions turn the flat HTML Redcarpet produces into the structure
 # an author meant, without touching anything else:
@@ -37,13 +39,31 @@ module PreviewDocument
 
   module_function
 
-  # Returns [academic?, text]: when the document carries an
-  # `academic: true` front-matter block, true and the text without the
-  # block; otherwise false and the text untouched.
+  ACADEMIC_OFF = /^[ \t]*academic[ \t]*:[ \t]*(?:false|no|off)[ \t]*$/i
+
+  # Returns [setting, text] where setting is true/false when the front
+  # matter carries an `academic:` key (the block is stripped either way),
+  # or nil when it does not (text untouched).
   def academic_front_matter(text)
     match = FRONT_MATTER.match(text)
-    return [false, text] unless match && match[1] =~ ACADEMIC_ON
-    [true, match.post_match]
+    return [nil, text] unless match
+    if match[1] =~ ACADEMIC_ON
+      [true, match.post_match]
+    elsif match[1] =~ ACADEMIC_OFF
+      [false, match.post_match]
+    else
+      [nil, text]
+    end
+  end
+
+  def env_academic?
+    %w[1 true yes on].include?(ENV['TM_MARKDOWN_ACADEMIC']&.strip&.downcase)
+  end
+
+  # Explicit front matter wins over the environment default.
+  def resolve_academic(text)
+    setting, text = academic_front_matter(text)
+    [setting.nil? ? env_academic? : setting, text]
   end
 
   def postprocess(html)

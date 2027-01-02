@@ -96,7 +96,7 @@ end
 # Code blocks follow the appearance: Rouge's GitHub theme in light, Gruvbox
 # (dark by default) under a dark appearance.
 text = ARGF.read
-academic, text = PreviewDocument.academic_front_matter(text)
+academic, text = PreviewDocument.resolve_academic(text)
 puts PreviewStyle.tag(light: Rouge::Themes::Github.render(scope: ".highlight"),
                       dark:  Rouge::Themes::Gruvbox.render(scope: ".highlight"),
                       extra: MediaEmbeds::STYLE,
